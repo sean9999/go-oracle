@@ -80,7 +80,7 @@ func TestPrincipal_Save(t *testing.T) {
 	assert.True(t, valExists)
 }
 
-func newPrincipalWithSeed(t *testing.T, seed unit64) *Principal {
+func newPrincipalWithSeed(t *testing.T, seed uint64) *Principal {
 	t.Helper()
 	cryptotest.SetGlobalRandom(t, seed)
 	return NewPrincipal()
@@ -95,7 +95,7 @@ func TestPrincipal_SavePeers(t *testing.T) {
 	alice.AddPeer(carl)
 	alice.AddPeer(dan)
 	assert.True(t, alice.HasPeer(bob.PublicKey))
-	someKey := delphi.NewKey()
+	someKey := delphi.NewKey(nil)
 	assert.False(t, alice.HasPeer(delphi.PublicKey(someKey)))
 	assert.Len(t, alice.Peers, 3)
 }
@@ -113,7 +113,7 @@ func TestPrincipal_MarshalPEM(t *testing.T) {
 	})
 
 	t.Run("fancy nancy create", func(t *testing.T) {
-		prince := NewPrincipal(fakeRand(5))
+		prince := NewPrincipal()
 		prince.Props["favourite colour"] = "blue"
 		prince.Props["favourite band"] = "Nirvana"
 		nick := prince.NickName()
@@ -136,7 +136,7 @@ func TestPrincipal_MarshalPEM(t *testing.T) {
 		assert.NoError(t, err)
 		assert.Equal(t, "damp-night", dampNight.NickName())
 		assert.Equal(t, "Nirvana", dampNight.Props["favourite band"])
-		jack := NewPrincipal(fakeRand(5)).AsPeer()
+		jack := NewPrincipal().AsPeer()
 		assert.Len(t, dampNight.Peers, 0)
 		dampNight.AddPeer(jack)
 		assert.Len(t, dampNight.Peers, 1)
@@ -151,7 +151,7 @@ func TestPrincipal_UnmarshalPEM(t *testing.T) {
 	assert.NoError(t, err)
 	assert.Equal(t, "falling-dawn", prince.NickName())
 	assert.Len(t, prince.Peers, 0)
-	jack := NewPrincipal(fakeRand(9)).AsPeer()
+	jack := NewPrincipal().AsPeer()
 	prince.AddPeer(jack)
 	assert.Len(t, prince.Peers, 1)
 }

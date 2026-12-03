@@ -2,6 +2,8 @@ package delphi
 
 import (
 	"bytes"
+	"crypto"
+	"crypto/rand"
 	"encoding/binary"
 	"encoding/hex"
 	"encoding/json"
@@ -9,7 +11,6 @@ import (
 	"fmt"
 	"io"
 
-	"crypto"
 	"github.com/goombaio/namegenerator"
 )
 
@@ -75,9 +76,9 @@ func (k PublicKey) Nickname() string {
 	nameGenerator := namegenerator.NewNameGenerator(seed)
 	name := nameGenerator.Generate()
 	//	divine cloud is a zero-key, which is illegal
-	//if name == "divine-cloud" {
+	// if name == "divine-cloud" {
 	//	panic("divine-cloud")
-	//}
+	// }
 	return name
 }
 
@@ -86,9 +87,9 @@ func (k PrivateKey) Signing() SubKey {
 }
 
 func (k *Key) Write(p []byte) (int, error) {
-	//if len(p) == 0 {
+	// if len(p) == 0 {
 	//	return 0, io.EOF
-	//}
+	// }
 	sizeShouldBe := 2 * subKeySize
 	if len(p) < sizeShouldBe {
 		return 0, fmt.Errorf("size should be %d, but we got %d", sizeShouldBe, len(p))
@@ -99,9 +100,9 @@ func (k *Key) Write(p []byte) (int, error) {
 }
 
 func (k *PublicKey) Write(p []byte) (int, error) {
-	//if len(p) == 0 {
+	// if len(p) == 0 {
 	//	return 0, io.EOF
-	//}
+	// }
 	sizeShouldBe := 2 * subKeySize
 	if len(p) < sizeShouldBe {
 		return 0, fmt.Errorf("size should be %d, but we got %d", sizeShouldBe, len(p))
@@ -161,6 +162,11 @@ func KeyFromBytes(b []byte) (Key, error) {
 }
 
 func NewKey(randy io.Reader) Key {
+
+	if randy == nil {
+		randy = rand.Reader
+	}
+
 	k := Key{}
 	if randy != nil {
 		randy.Read(k[0][:])

@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"math/rand"
 	"os"
 	"testing"
 	"testing/cryptotest"
@@ -69,7 +70,7 @@ type mockEncrypter struct {
 	encFail    bool
 }
 
-func (m *mockEncrypter) GenerateSharedSecret(_ io.Reader, _ delphi.PublicKey) ([]byte, []byte, error) {
+func (m *mockEncrypter) GenerateSharedSecret(_ delphi.PublicKey) ([]byte, []byte, error) {
 	if m.secretFail {
 		return nil, nil, errors.New("shared secret failed")
 	}
@@ -260,14 +261,14 @@ func TestMessage_EncryptDecrypt(t *testing.T) {
 	t.Run("encrypt fails on secret generation", func(t *testing.T) {
 		msg.PlainText = []byte("data")
 		failingEncrypter := &mockEncrypter{secretFail: true}
-		err := msg.Encrypt(randy, *recipientPubKey, failingEncrypter)
+		err := msg.Encrypt(*recipientPubKey, failingEncrypter)
 		assert.Error(t, err)
 	})
 
 	t.Run("encrypt fails on symmetric encryption", func(t *testing.T) {
 		msg.PlainText = []byte("data")
 		failingEncrypter := &mockEncrypter{encFail: true}
-		err := msg.Encrypt(randy, *recipientPubKey, failingEncrypter)
+		err := msg.Encrypt(*recipientPubKey, failingEncrypter)
 		assert.Error(t, err)
 	})
 
@@ -549,7 +550,7 @@ func TestAsBytes(t *testing.T) {
 	})
 
 	t.Run("Byter", func(t *testing.T) {
-		d := deterministicReader(4)
+		d := fakeRand(4)
 		k := delphi.NewKey(d)
 		a, err := asBytes(k)
 		assert.NoError(t, err)
@@ -630,12 +631,12 @@ func bob(t *testing.T) delphi.KeyPair {
 	return delphi.NewKeyPair()
 }
 func TestMessage_Encrypt(t *testing.T) {
-	randy := dRand(t, 7)
+
 	alice := alice(t)
 	bob := bob(t)
 	msg := new(Message)
 	msg.PlainText = []byte("hello world")
-	err := msg.Encrypt(randy, bob.PublicKey(), alice)
+	err := msg.Encrypt(bob.PublicKey(), alice)
 	assert.NoError(t, err)
 	assert.Nil(t, msg.PlainText)
 	assert.NotNil(t, msg.CipherText)
@@ -689,4 +690,10 @@ func FuzzMessage_Serialize(f *testing.F) {
 		m.EphemeralKey = eph
 		_ = m.Serialize()
 	})
+}
+
+func fakeRand(seed int64) io.Reader {
+	x := rand.NewSource(seed)
+	y := rand.New(x)
+	return y
 }

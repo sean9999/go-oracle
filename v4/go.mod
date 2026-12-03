@@ -4,7 +4,6 @@ go 1.26
 
 require (
 	github.com/goombaio/namegenerator v0.0.0-20181006234301-989e774b106e
-	github.com/sean9999/go-oracle/v3 v3.0.7
 	github.com/sean9999/go-stable-map v1.5.2
 	github.com/stretchr/testify v1.11.1
 	github.com/vmihailenco/msgpack/v5 v5.4.1

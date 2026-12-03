@@ -2,6 +2,8 @@ package oracle
 
 import (
 	"bytes"
+	"io"
+	"math/rand"
 	"os"
 	"testing"
 
@@ -37,4 +39,10 @@ func savePrincipal(t testing.TB, alice *Principal) {
 	nick := alice.NickName()
 	err = os.WriteFile("testdata/"+nick+".priv.json", buf.Bytes(), 0666)
 	assert.NoError(t, err)
+}
+
+func fakeRand(seed int64) io.Reader {
+	x := rand.NewSource(seed)
+	y := rand.New(x)
+	return y
 }

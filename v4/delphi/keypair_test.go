@@ -259,10 +259,10 @@ func TestKeyPair_SymmetricEncrypt(t *testing.T) {
 func TestKeyPair_GenerateSharedSecret(t *testing.T) {
 	alice := deterministicKeyPair(t, 10)
 	bob := deterministicKeyPair(t, 11)
-	randy := deterministicReader(t, 12)
+	// randy := deterministicReader(t, 12)
 
 	t.Run("successful generation", func(t *testing.T) {
-		sharedSecret, ephemeralPubKey, err := alice.GenerateSharedSecret(randy, bob.PublicKey())
+		sharedSecret, ephemeralPubKey, err := alice.GenerateSharedSecret(bob.PublicKey())
 
 		assert.NoError(t, err)
 		assert.NotEmpty(t, sharedSecret)
@@ -274,7 +274,7 @@ func TestKeyPair_GenerateSharedSecret(t *testing.T) {
 	t.Run("invalid recipient type", func(t *testing.T) {
 		invalidRecipient := PublicKey{}
 
-		_, _, err := alice.GenerateSharedSecret(randy, invalidRecipient)
+		_, _, err := alice.GenerateSharedSecret(invalidRecipient)
 		assert.Error(t, err)
 		assert.Contains(t, err.Error(), "bad X25519")
 	})
